@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global utility functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Invoice Validation Blueprint
+    function isValidInvoice(data, authUid) {
+      return data.id is string 
+        && data.id.size() <= 128
+        && data.invoiceNumber is string 
+        && data.invoiceNumber.size() <= 128
+        && data.date is string 
+        && data.date.size() <= 32
+        && data.type is string 
+        && (data.type == 'Sale' || data.type == 'Purchase')
+        && data.paymentMode is string 
+        && (data.paymentMode == 'Cash' || data.paymentMode == 'Credit' || data.paymentMode == 'Debit')
+        && data.storeName is string 
+        && data.storeName.size() <= 256
+        && data.storeAddress is string 
+        && data.storeAddress.size() <= 1024
+        && data.storePhone is string 
+        && data.storePhone.size() <= 64
+        && data.storeGst is string 
+        && data.storeGst.size() <= 64
+        && data.customerName is string 
+        && data.customerName.size() <= 256
+        && data.customerAddress is string 
+        && data.customerAddress.size() <= 1024
+        && data.customerPhone is string 
+        && data.customerPhone.size() <= 64
+        && data.items is list 
+        && data.items.size() <= 200
+        && data.basicAmount is number
+        && data.cgstAmount is number
+        && data.sgstAmount is number
+        && data.totalGst is number
+        && data.discountPercentage is number
+        && data.discountAmount is number
+        && data.grandTotal is number
+        && data.paidAmount is number
+        && data.balanceAmount is number
+        && data.userId == authUid;
+    }
+
+    // Store settings Validation Blueprint
+    function isValidStoreSettings(data, authUid) {
+      return data.userId == authUid
+        && data.storeName is string 
+        && data.storeName.size() <= 256
+        && data.storeAddress is string 
+        && data.storeAddress.size() <= 1024
+        && data.storePhone is string 
+        && data.storePhone.size() <= 64
+        && data.storeGst is string 
+        && data.storeGst.size() <= 64
+        && data.dealerSignature is string 
+        && data.dealerSignature.size() <= 50000;
+    }
+
+    // Rules matching each collection in the hierarchy
+    match /users/{userId} {
+      
+      // Enforce lock on user roots
+      allow read, write: if isOwner(userId);
+
+      match /invoices/{invoiceId} {
+        allow read, list: if isOwner(userId);
+        
+        allow create: if isOwner(userId) 
+          && isValidId(invoiceId)
+          && isValidInvoice(incoming(), userId)
+          && incoming().createdAt == request.time;
+          
+        allow update: if isOwner(userId) 
+          && isValidId(invoiceId)
+          && isValidInvoice(incoming(), userId)
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+          
+        allow delete: if isOwner(userId);
+      }
+
+      match /settings/{settingDoc} {
+        allow read: if isOwner(userId);
+        
+        allow create: if isOwner(userId) 
+          && isValidId(settingDoc)
+          && isValidStoreSettings(incoming(), userId);
+          
+        allow update: if isOwner(userId)
+          && isValidId(settingDoc)
+          && isValidStoreSettings(incoming(), userId)
+          && incoming().userId == existing().userId;
+          
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

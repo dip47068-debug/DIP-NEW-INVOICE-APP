@@ -1,0 +1,6 @@
+{
+  "name": "D Billify Pro",
+  "description": "Professional billing & invoice generator with sale register, purchase entry, debit/credit book keeping, and easy PDF export and WhatsApp sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

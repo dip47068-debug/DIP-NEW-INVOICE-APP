@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@1,500&family=Alex+Brush&display=swap');
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  
+  body {
+    visibility: hidden;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  /* Make only the main printable wrappers and their children visible */
+  #printable-invoice-content,
+  #printable-invoice-content *,
+  #printable-ledger-content,
+  #printable-ledger-content * {
+    visibility: visible !important;
+  }
+
+  /* Position absolute at top left of page */
+  #printable-invoice-content,
+  #printable-ledger-content {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 190mm !important; /* Standard A4 width minus standard margins */
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+}
+
+.font-sign-1 {
+  font-family: 'Dancing Script', cursive;
+}
+.font-sign-2 {
+  font-family: 'Caveat', cursive;
+}
+.font-sign-3 {
+  font-family: 'Alex Brush', cursive;
+}

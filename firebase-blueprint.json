@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Invoice for Sale or Purchase transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string", "enum": ["Sale", "Purchase"] },
+        "paymentMode": { "type": "string", "enum": ["Cash", "Credit", "Debit"] },
+        "storeName": { "type": "string" },
+        "storeAddress": { "type": "string" },
+        "storePhone": { "type": "string" },
+        "storeGst": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerAddress": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "basicAmount": { "type": "number" },
+        "cgstAmount": { "type": "number" },
+        "sgstAmount": { "type": "number" },
+        "totalGst": { "type": "number" },
+        "discountPercentage": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "customerSignature": { "type": "string" },
+        "dealerSignature": { "type": "string" },
+        "notes": { "type": "string" },
+        "paidAmount": { "type": "number" },
+        "balanceAmount": { "type": "number" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "invoiceNumber", "customerName", "userId"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Merchant Profile settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "storeName": { "type": "string" },
+        "storeAddress": { "type": "string" },
+        "storePhone": { "type": "string" },
+        "storeGst": { "type": "string" },
+        "dealerSignature": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Collection of sale and purchase invoices belonging to the user"
+    },
+    "/users/{userId}/settings/profile": {
+      "schema": "StoreSettings",
+      "description": "User specific global store identity configuration"
+    }
+  }
+}
